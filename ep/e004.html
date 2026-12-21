@@ -14,6 +14,7 @@
 <meta property="og:image:width" content="800">
 <meta property="og:image:height" content="800">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6838753737, app-argument=flide://ep/e004">
 <meta name="theme-color" content="#0b0c10">
 <style>
   :root {
@@ -80,12 +81,12 @@
     transition: opacity .8s ease, transform .8s ease; }
   #info.show { opacity: 1; transform: none; }
   #line { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,.86); margin-bottom: 18px; }
-  .btns { display: flex; gap: 12px; justify-content: center; }
-  .btn { flex: 1; max-width: 190px; padding: 13px 0; border-radius: 99px; font-size: 16px; font-weight: 600;
-    text-decoration: none; text-align: center; }
-  .btn.open { background: var(--amber); color: #000; }
-  .btn.get { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
-  .note { margin-top: 12px; font-size: 12px; color: rgba(255,255,255,.42); }
+  /* Apple 官方徽章：原圖不改色不改字，螢幕上至少 40px 高、四周留白 */
+  .badge-link { display: inline-block; padding: 6px; }
+  .badge-link img { height: 46px; width: auto; display: block; }
+  .open-line { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,.55); }
+  .open-line a { color: rgba(255,255,255,.85); text-decoration: underline; text-underline-offset: 3px; }
+  .note { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.38); }
   .skip { position: fixed; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); font-size: 12px;
     color: rgba(255,255,255,.35); z-index: 6; transition: opacity .4s; }
 </style>
@@ -112,11 +113,9 @@
   </div>
   <div id="info">
     <p id="line">一部小說裡，超級電腦算了 750 萬年，答案只是 42，作者說沒什麼理由，只是覺得酷。</p>
-    <div class="btns">
-      <a class="btn open" id="open" href="flide://ep/e004">打開 Flide</a>
-      <a class="btn get" href="https://apps.apple.com/tw/app/id6838753737?pt=129858908&amp;ct=share_e004&amp;mt=8">下載 Flide</a>
-    </div>
-    <p class="note">用 Apple Music 播歌・沒裝 Flide？下載後再點一次「打開 Flide」</p>
+    <a class="badge-link" href="https://apps.apple.com/tw/app/id6838753737?pt=129858908&amp;ct=share_e004&amp;mt=8"><img src="app-store-badge.svg" alt="在 App Store 下載"></a>
+    <p class="open-line">已經有 Flide？<a id="open" href="flide://ep/e004">在 App 裡打開這張</a></p>
+    <p class="note">Flide 用 Apple Music 播歌</p>
   </div>
 </div>
 
