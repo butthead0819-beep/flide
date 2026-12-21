@@ -76,6 +76,12 @@
   #marble::after { content: ""; position: absolute; inset: -2px; border-radius: 50%;
     background: radial-gradient(circle at 70% 78%, rgba(160,180,215,.28), transparent 45%); }
 
+  /* 滑翔時往右冒 ❤️、往左冒 👎；示範時也一樣 */
+  .flare { position: fixed; left: 0; top: 0; font-size: 22px; line-height: 1; pointer-events: none; z-index: 6;
+    opacity: 0; will-change: transform, opacity; }
+  .hint { transition: opacity .35s; }
+  .hint.demo { font-size: calc(var(--phone-w) * .052); font-weight: 600; }
+
   /* 平面之後淡入的內容 */
   #info { width: min(86vw, 420px); text-align: center; opacity: 0; transform: translateY(14px);
     transition: opacity .8s ease, transform .8s ease; }
@@ -107,7 +113,7 @@
         </div>
         <div class="song"><b>鋒味</b><span>謝霆鋒</span></div>
         <div id="slot"></div>
-        <div class="hint">輕點開始・上滑點歌</div>
+        <div class="hint" id="hint">輕點開始・上滑點歌</div>
       </div>
     </div>
   </div>
@@ -129,9 +135,16 @@
   const canvas = $('streaks'), ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 時間軸（秒）：左右滑翔 → 鎖定降落軌道 → 降落 → 翻成俯視
-  const T = { appear: 0.3, lockStart: 2.8, lockEnd: 4.2, landStart: 3.9, landEnd: 5.6,
-              pullStart: 5.8, pullEnd: 7.8, pitchStart: 7.2, pitchEnd: 9.8, infoAt: 9.2 };
+  // 時間軸（秒）：左右滑翔（右冒 ❤️、左冒 👎）→ 鎖定降落軌道 → 降落 → 拉近 → 翻成俯視 → 示範右滑喜歡、左滑不喜歡
+  const T = { appear: 0.2, lockStart: 2.2, lockEnd: 3.4, landStart: 3.0, landEnd: 4.5,
+              pullStart: 4.6, pullEnd: 6.2, pitchStart: 5.6, pitchEnd: 7.9,
+              demoStart: 8.1, demoEnd: 12.9, infoAt: 12.6 };
+  // 示範一邊：吸過去 0.9 秒、停 0.6 秒、回中間 0.8 秒（照 App 第一次的提示節奏）
+  const DEMO = [
+    { at: T.demoStart, dir: 1, text: '右滑：喜歡，多放這種' },
+    { at: T.demoStart + 2.5, dir: -1, text: '左滑：不喜歡，換一首' },
+  ];
+  const DEMO_IN = 0.9, DEMO_HOLD = 0.6, DEMO_OUT = 0.8;
   const TILT = 64;              // 滑翔時手機躺下的角度（像從空中看跑道）
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -173,7 +186,7 @@
   // 飛鼠的左右滑行：大弧度 S 形，鎖定降落軌道後收掉（回傳 -1～1 的側移量與側傾）
   function swing(t) {
     const amp = 1 - smooth(seg(t, T.lockStart, T.lockEnd));
-    const w = 2 * Math.PI / 3.0;                       // 一個左右來回 3 秒，慢
+    const w = 2 * Math.PI / 2.2;                       // 一個左右來回 2.2 秒
     return { side: Math.sin(t * w) * amp, bank: Math.cos(t * w) * amp };   // 往哪邊滑、機身就往那邊側傾
   }
 
@@ -193,10 +206,49 @@
   if (location.search.includes('debug')) window.flideFreeze = v => { freezeAt = v; info.classList.toggle('show', v !== null && v >= T.infoAt); };   // ?debug 才有：檢查時停在第幾秒
   const MARBLE_BASE = 100;
 
-  function placeMarble(x, y, d, roll, glowK) {
+  function placeMarble(x, y, d, roll, bright) {
     const k = d / MARBLE_BASE;
     marble.style.transform = `translate(${x - MARBLE_BASE / 2}px, ${y - MARBLE_BASE / 2}px) scale(${k}) rotate(${roll}deg)`;
-    marble.style.filter = `brightness(${1 + glowK * .15})`;
+    marble.style.filter = `brightness(${bright.toFixed(3)})`;
+  }
+
+  // ❤️／👎 小火花：滑到最右、最左時從彈珠旁冒出幾顆往外飄散
+  const flares = [];
+  function burst(t, x, y, d, dir, n) {
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('div');
+      el.className = 'flare';
+      el.textContent = dir > 0 ? '❤️' : '👎';
+      document.body.appendChild(el);
+      const a = (dir > 0 ? -35 : 215) + (Math.random() - .5) * 110;   // 往外、偏上
+      const sp = (.9 + Math.random() * .8) * Math.max(d, 60);
+      flares.push({ el, t0: t + i * .06, x, y, vx: Math.cos(a * Math.PI / 180) * sp, vy: Math.sin(a * Math.PI / 180) * sp,
+                    rot: (Math.random() - .5) * 50, size: .7 + Math.random() * .6 });
+    }
+  }
+  function drawFlares(t) {
+    for (let i = flares.length - 1; i >= 0; i--) {
+      const f = flares[i], age = t - f.t0, life = 1.3;
+      if (age > life || t < f.t0 - 1) { f.el.remove(); flares.splice(i, 1); continue; }
+      if (age < 0) continue;
+      const k = age / life, e = 1 - Math.pow(1 - Math.min(1, age / .9), 2);
+      const pop = Math.min(1, age / .15);
+      f.el.style.opacity = (pop * (1 - k * k)).toFixed(3);
+      f.el.style.transform = `translate(${f.x + f.vx * e - 11}px, ${f.y + f.vy * e - 30 * k - 11}px) scale(${(f.size * (.6 + .4 * pop)).toFixed(3)}) rotate(${f.rot * k}deg)`;
+    }
+  }
+  const glidePeaks = [];   // 滑翔中每個最右／最左各冒一次
+  for (let k = 0; k < 4; k++) { const tp = 2.2 / 4 + k * 1.1; glidePeaks.push({ t: tp, dir: k % 2 ? -1 : 1, done: false }); }
+
+  // 示範：回傳彈珠側移量（-1～1）與該邊；吸過去停住才冒火花
+  function demo(t) {
+    for (const s of DEMO) {
+      const u = t - s.at;
+      if (u < 0 || u > DEMO_IN + DEMO_HOLD + DEMO_OUT) continue;
+      const k = u < DEMO_IN ? smooth(u / DEMO_IN) : u < DEMO_IN + DEMO_HOLD ? 1 : 1 - smooth((u - DEMO_IN - DEMO_HOLD) / DEMO_OUT);
+      return { k: k * s.dir, s };
+    }
+    return { k: 0, s: null };
   }
 
   function slotTarget() {
@@ -225,10 +277,26 @@
     const since = Math.max(0, t - T.landStart);
     const settle = Math.sin(since * 4.2) * Math.exp(-since * 1.8) * target.d * .2 * land;
     const hover = Math.sin(t * 1.6) * target.d * .035 * seg(t, T.landEnd - .3, T.landEnd + .6);
-    const x = lerp(gx, target.x, land);
+    const dm = demo(t);
+    const x = lerp(gx, target.x, land) + dm.k * target.d * .62;
     const y = lerp(gy, target.y, land) - settle + hover;
     const d = lerp(gd, target.d, land);
-    placeMarble(x, y, d, roll, 1 - land);
+    // 光暗跟 App 一樣：往右越亮（喜歡）、往左越暗（不喜歡）
+    const lean = sw.side * (1 - land) + dm.k;
+    placeMarble(x, y, d, roll, 1 + .12 * (1 - land) + (lean > 0 ? .35 : .4) * lean);
+
+    for (const p of glidePeaks) {
+      if (!p.done && t >= p.t && t < p.t + .5 && Math.abs(swing(p.t).side) > .5) { p.done = true; burst(t, x, y, d, p.dir, 5); }
+    }
+    for (const s of DEMO) {
+      const hit = s.at + DEMO_IN - .15;
+      if (!s.done && t >= hit && t < hit + .5) { s.done = true; burst(t, x, y, d, s.dir, 4); }
+    }
+    drawFlares(t);
+    const hint = $('hint'), want = dm.s ? dm.s.text : '輕點開始・上滑點歌';
+    if (hint.textContent !== want) hint.textContent = want;
+    hint.style.opacity = dm.s ? .95 : .4;
+    hint.classList.toggle('demo', !!dm.s);
     slot.style.setProperty('--shadow', (land * .9).toFixed(2));
 
     // 封面跟 Stage 一樣微浮
@@ -238,7 +306,7 @@
     drawStreaks(.15 + speed * .75, 1 - seg(t, T.landStart, T.pullEnd), 0, target.y - H * .42);
 
     if (t >= T.infoAt && !info.classList.contains('show')) info.classList.add('show');
-    if (t >= T.pitchEnd && !finished) { finished = true; $('skip').style.opacity = 0; }
+    if (t >= T.demoEnd && !finished) { finished = true; $('skip').style.opacity = 0; }
     requestAnimationFrame(frame);
   }
 
