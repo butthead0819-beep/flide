@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flide EP 07《台灣國球應援神曲》</title>
+<meta name="description" content="2024 年 12 強，台灣 4 比 0 打敗日本拿下冠軍。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flide">
+<meta property="og:title" content="Flide EP 07《台灣國球應援神曲》">
+<meta property="og:description" content="2024 年 12 強，台灣 4 比 0 打敗日本拿下冠軍。">
+<meta property="og:url" content="https://butthead0819-beep.github.io/flide/ep/e007.html">
+<meta property="og:image" content="https://butthead0819-beep.github.io/flide/ep/e007.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0c10">
+<style>
+  :root {
+    --void-top: #0b0c10;
+    --void-bottom: #040507;
+    --amber: #f5a02c;
+    /* 手機框：寬度看螢幕高度與寬度取小的，最後的平面畫面要放得下手機＋下方文字 */
+    --phone-w: min(62vw, 270px, 30vh);
+    --phone-h: calc(var(--phone-w) * 2.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--void-bottom); color: #fff; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  body { background: linear-gradient(var(--void-top), var(--void-bottom)); }
+
+  #streaks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* 舞台：手機在正常排版的位置，動畫只動 transform（最後回到 none＝平面） */
+  #stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 22px; padding: 24px 24px calc(24px + env(safe-area-inset-bottom)); perspective: 900px; }
+  #phone-wrap { perspective: 1100px; }
+  #phone { width: var(--phone-w); height: var(--phone-h); border-radius: calc(var(--phone-w) * 0.16);
+    background: #1b1d22; padding: calc(var(--phone-w) * 0.035); position: relative;
+    box-shadow: 0 0 0 1.5px #3a3d45, 0 30px 80px rgba(0,0,0,.6);
+    transform-origin: 50% 55%; will-change: transform; }
+  #screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--phone-w) * 0.13); overflow: hidden;
+    background: linear-gradient(var(--void-top), var(--void-bottom)); }
+  .island { position: absolute; top: 2.2%; left: 50%; width: 30%; height: 3.6%; transform: translateX(-50%);
+    background: #000; border-radius: 99px; }
+  .close { position: absolute; top: 8.5%; left: 7%; width: 7%; aspect-ratio: 1; opacity: .5; }
+  .close::before, .close::after { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 1.5px; background: #fff; }
+  .close::before { transform: rotate(45deg); } .close::after { transform: rotate(-45deg); }
+  #cover { position: absolute; top: 14%; left: 7.5%; width: 85%; aspect-ratio: 1; border-radius: 6%; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.55); will-change: transform; }
+  #cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 48%, rgba(0,0,0,.78)); }
+  .badge { position: absolute; left: 7%; bottom: 25%; z-index: 1; background: var(--amber); color: #000; font-weight: 800;
+    font-size: calc(var(--phone-w) * .036); letter-spacing: .08em; padding: .25em .7em; border-radius: 99px; }
+  .ctitle { position: absolute; left: 7%; right: 7%; bottom: 6%; z-index: 1; font-weight: 700; line-height: 1.25;
+    font-size: calc(var(--phone-w) * .064); }
+  .song { position: absolute; top: 58.5%; left: 7.5%; right: 7.5%; text-align: center; line-height: 1.4; }
+  .song b { display: block; font-size: calc(var(--phone-w) * .048); font-weight: 600; }
+  .song span { font-size: calc(var(--phone-w) * .038); opacity: .55; }
+  /* 彈珠降落的位置（Stage：螢幕高 72%）；地上那圈陰影會跟著手機一起被壓扁 */
+  #slot { position: absolute; top: 72%; left: 50%; width: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+  #slot::after { content: ""; position: absolute; left: 12%; right: 12%; top: 78%; height: 20%; border-radius: 50%;
+    background: radial-gradient(rgba(0,0,0,.65), transparent 70%); opacity: var(--shadow, 0); filter: blur(2px); }
+  .hint { position: absolute; bottom: 5%; width: 100%; text-align: center; font-size: calc(var(--phone-w) * .036); opacity: .4; }
+
+  /* 彈珠：一直是螢幕座標的球（從哪個角度看都是圓的），降落後每一格對準手機上的 slot */
+  #marble { position: fixed; left: 0; top: 0; width: 100px; height: 100px; border-radius: 50%; pointer-events: none;
+    will-change: transform; z-index: 5;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.95) 0 4%, rgba(255,255,255,.35) 9%, transparent 22%),
+      radial-gradient(circle at 40% 36%, #b9bec7 0%, #7d828c 28%, #4a4e56 58%, #24262b 86%, #17181b 100%);
+    box-shadow: inset -10px -14px 24px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06),
+      0 0 40px 6px rgba(150,170,205,.22); }
+  #marble::after { content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    background: radial-gradient(circle at 70% 78%, rgba(160,180,215,.28), transparent 45%); }
+
+  /* 平面之後淡入的內容 */
+  #info { width: min(86vw, 420px); text-align: center; opacity: 0; transform: translateY(14px);
+    transition: opacity .8s ease, transform .8s ease; }
+  #info.show { opacity: 1; transform: none; }
+  #line { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,.86); margin-bottom: 18px; }
+  .btns { display: flex; gap: 12px; justify-content: center; }
+  .btn { flex: 1; max-width: 190px; padding: 13px 0; border-radius: 99px; font-size: 16px; font-weight: 600;
+    text-decoration: none; text-align: center; }
+  .btn.open { background: var(--amber); color: #000; }
+  .btn.get { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .note { margin-top: 12px; font-size: 12px; color: rgba(255,255,255,.42); }
+  .skip { position: fixed; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); font-size: 12px;
+    color: rgba(255,255,255,.35); z-index: 6; transition: opacity .4s; }
+</style>
+</head>
+<body>
+<canvas id="streaks"></canvas>
+
+<div id="stage">
+  <div id="phone-wrap">
+    <div id="phone">
+      <div id="screen">
+        <div class="island"></div>
+        <div class="close"></div>
+        <div id="cover">
+          <img src="e007.jpg" alt="EP 07 封面">
+          <div class="badge">EP 07</div>
+          <div class="ctitle">台灣國球應援神曲</div>
+        </div>
+        <div class="song"><b>就一起</b><span>七月半</span></div>
+        <div id="slot"></div>
+        <div class="hint">輕點開始・上滑點歌</div>
+      </div>
+    </div>
+  </div>
+  <div id="info">
+    <p id="line">2024 年 12 強，台灣 4 比 0 打敗日本拿下冠軍。</p>
+    <div class="btns">
+      <a class="btn open" id="open" href="flide://ep/e007">打開 Flide</a>
+      <a class="btn get" href="https://apps.apple.com/tw/app/id6838753737?pt=129858908&amp;ct=share_e007&amp;mt=8">下載 Flide</a>
+    </div>
+    <p class="note">用 Apple Music 播歌・沒裝 Flide？下載後再點一次「打開 Flide」</p>
+  </div>
+</div>
+
+<div id="marble"></div>
+<div class="skip" id="skip">點一下略過</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const phone = $('phone'), slot = $('slot'), marble = $('marble'), info = $('info'), cover = $('cover');
+  const canvas = $('streaks'), ctx = canvas.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 時間軸（秒）：左右滑翔 → 鎖定降落軌道 → 降落 → 翻成俯視
+  const T = { appear: 0.3, lockStart: 2.8, lockEnd: 4.2, landStart: 3.9, landEnd: 5.6,
+              pullStart: 5.8, pullEnd: 7.8, pitchStart: 7.2, pitchEnd: 9.8, infoAt: 9.2 };
+  const TILT = 64;              // 滑翔時手機躺下的角度（像從空中看跑道）
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const smooth = x => x * x * (3 - 2 * x);
+  // 有彈性的到位：從靜止慢慢加速、衝過頭一點、回彈停住（欠阻尼彈簧的步階響應）
+  const spring = u => { if (u <= 0) return 0; if (u >= 1) return 1; const x = Math.pow(u, 1.6);
+    return 1 + Math.exp(-5.5 * x) * (-Math.cos(7 * x) - (5.5 / 7) * Math.sin(7 * x)); };
+  const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  // 背景流星：從消失點往外流，速度跟著滑翔速度
+  let W, H, dpr, stars = [];
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); addEventListener('resize', resize);
+  for (let i = 0; i < 140; i++) stars.push({ a: Math.random() * Math.PI * 2, r: Math.random(), s: .4 + Math.random() * .8 });
+
+  function drawStreaks(speed, alpha, vx, vy) {
+    ctx.clearRect(0, 0, W, H);
+    if (alpha <= 0.01) return;
+    const cx = W / 2 + vx, cy = H * .42 + vy, R = Math.hypot(W, H) * .6;
+    for (const st of stars) {
+      st.r += speed * st.s * 0.012;
+      if (st.r > 1) { st.r = 0.02; st.a = Math.random() * Math.PI * 2; }
+      const r1 = st.r * st.r * R, r0 = Math.max(0, r1 - (8 + 90 * speed) * st.r);
+      const ca = Math.cos(st.a), sa = Math.sin(st.a);
+      ctx.strokeStyle = `rgba(200,215,240,${alpha * Math.min(1, st.r * 2.2) * .55})`;
+      ctx.lineWidth = .6 + st.r * 1.6;
+      ctx.beginPath(); ctx.moveTo(cx + ca * r0, cy + sa * r0); ctx.lineTo(cx + ca * r1, cy + sa * r1); ctx.stroke();
+    }
+  }
+
+  // 飛鼠的左右滑行：大弧度 S 形，鎖定降落軌道後收掉（回傳 -1～1 的側移量與側傾）
+  function swing(t) {
+    const amp = 1 - smooth(seg(t, T.lockStart, T.lockEnd));
+    const w = 2 * Math.PI / 3.0;                       // 一個左右來回 3 秒，慢
+    return { side: Math.sin(t * w) * amp, bank: Math.cos(t * w) * amp };   // 往哪邊滑、機身就往那邊側傾
+  }
+
+  // 手機的變換：先靜靜躺在遠方（不跟著晃），彈珠降落後整支拉近到面前，再翻成俯視（transform 回到 none＝平面）
+  const FAR = { ty: 0.06, tz: -1700 };
+  function phoneTransform(t) {
+    const pull = easeInOut(seg(t, T.pullStart, T.pullEnd));
+    const pitchK = spring(seg(t, T.pitchStart, T.pitchEnd));
+    const ty = H * FAR.ty * (1 - pull);
+    const tz = FAR.tz * (1 - pull);
+    const rx = TILT * (1 - pitchK);
+    return `translate3d(0, ${ty}px, ${tz}px) rotateX(${rx}deg)`;
+  }
+
+  let finished = false, t0 = null, skipped = false;
+  let freezeAt = null;
+  if (location.search.includes('debug')) window.flideFreeze = v => { freezeAt = v; info.classList.toggle('show', v !== null && v >= T.infoAt); };   // ?debug 才有：檢查時停在第幾秒
+  const MARBLE_BASE = 100;
+
+  function placeMarble(x, y, d, roll, glowK) {
+    const k = d / MARBLE_BASE;
+    marble.style.transform = `translate(${x - MARBLE_BASE / 2}px, ${y - MARBLE_BASE / 2}px) scale(${k}) rotate(${roll}deg)`;
+    marble.style.filter = `brightness(${1 + glowK * .15})`;
+  }
+
+  function slotTarget() {
+    const r = slot.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width };
+  }
+
+  function frame(now) {
+    if (t0 === null) t0 = now;
+    const t = freezeAt !== null ? freezeAt : skipped ? 99 : (now - t0) / 1000;
+
+    phone.style.transform = t >= T.pitchEnd ? 'none' : phoneTransform(t);
+    phone.style.opacity = smooth(seg(t, T.appear, T.appear + 1.2));
+    const target = slotTarget();
+
+    // 彈珠左右滑翔（離鏡頭近、比較大），鎖定軌道後對準遠方手機上的位置
+    const sw = swing(t);
+    const lock = smooth(seg(t, T.lockStart, T.lockEnd));
+    const gx = lerp(W / 2, target.x, lock) + sw.side * W * .26 + Math.sin(t * 3.7) * W * .008 * (1 - lock);
+    const gy = lerp(H * .30, target.y - H * .12, lock) + Math.sin(t * 1.05 + 1) * H * .03 * (1 - lock);
+    const gd = slot.offsetWidth * lerp(1.5, 0.9, smooth(seg(t, 0, T.landStart)));
+    const roll = sw.bank * 18;
+
+    // 降落：對準 slot、漂浮幾下停住；之後跟 Stage 一樣輕輕浮著
+    const land = smooth(seg(t, T.landStart, T.landEnd));
+    const since = Math.max(0, t - T.landStart);
+    const settle = Math.sin(since * 4.2) * Math.exp(-since * 1.8) * target.d * .2 * land;
+    const hover = Math.sin(t * 1.6) * target.d * .035 * seg(t, T.landEnd - .3, T.landEnd + .6);
+    const x = lerp(gx, target.x, land);
+    const y = lerp(gy, target.y, land) - settle + hover;
+    const d = lerp(gd, target.d, land);
+    placeMarble(x, y, d, roll, 1 - land);
+    slot.style.setProperty('--shadow', (land * .9).toFixed(2));
+
+    // 封面跟 Stage 一樣微浮
+    cover.style.transform = `translateY(${Math.sin(t * 1.1) * 1.6}px)`;
+
+    const speed = 1 - smooth(seg(t, T.lockStart, T.landEnd));
+    drawStreaks(.15 + speed * .75, 1 - seg(t, T.landStart, T.pullEnd), 0, target.y - H * .42);
+
+    if (t >= T.infoAt && !info.classList.contains('show')) info.classList.add('show');
+    if (t >= T.pitchEnd && !finished) { finished = true; $('skip').style.opacity = 0; }
+    requestAnimationFrame(frame);
+  }
+
+  if (reduce) { skipped = true; }
+  addEventListener('pointerdown', e => { if (!finished && !e.target.closest('a')) skipped = true; });
+  requestAnimationFrame(frame);
+
+  // 打開 Flide：彈珠往前衝出畫面，再跳進 App
+  $('open').addEventListener('click', e => {
+    if (reduce) return;
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    marble.style.transition = 'transform .45s cubic-bezier(.5,0,.9,.4), opacity .45s';
+    const r = marble.getBoundingClientRect();
+    marble.style.transform = `translate(${r.left + r.width / 2 - 50}px, ${r.top - H * .3}px) scale(${r.width / 100 * 6})`;
+    marble.style.opacity = 0;
+    setTimeout(() => {
+      location.href = href;
+      setTimeout(() => { marble.style.transition = 'none'; marble.style.opacity = 1; }, 900);
+    }, 420);
+  });
+})();
+</script>
+</body>
+</html>
