@@ -122,7 +122,7 @@
   #tell .say { margin-top: 26px; min-height: 50px; padding: 0 1.6em; }
   #talk .say { flex: none; margin: 6px 0 18px; background: rgba(255,255,255,.14); color: var(--ink); }
   html:not(.js) .say, .mute .say { display: none; }
-  #story { position: relative; height: 340svh; }
+  #story { position: relative; height: 415svh; }
   #talk { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
   #box { isolation: isolate; flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; }
   #lines { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 860px; padding: 0 var(--gut); overflow: hidden;
@@ -160,7 +160,7 @@
   #get h2 { font-size: clamp(34px, 5.6vw, 60px); margin-bottom: 28px; }
   /* 需要兩樣東西。Apple Music 只用文字：它的圖示規範只准拿來連到音樂內容，不能表示「需要訂閱」 */
   #need { width: min(100%, 420px); margin: 0 auto 26px; }
-  #need > p { margin-bottom: 14px; color: var(--soft); }
+  #need > p { margin-bottom: 14px; color: var(--soft); } #need > .unlock { margin: 14px 0 0; font-size: 14px; }
   #need ul { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
   #need .card { height: 148px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 16px 8px; border-radius: 24px; background: rgba(255,255,255,.08); }
   #need .top { flex: 1; display: flex; align-items: center; font-size: 21px; font-weight: 600; white-space: nowrap; } #need .top img { width: 64px; height: 64px; display: block; }
@@ -229,21 +229,26 @@
   </div>
 </section>
 
-<section id="tell" class=" mute">
+<section id="tell" class=" voiced">
   <h2><span>這張歌單的故事，</span><span>Marvin 和 Eva 來講。</span></h2>
   <button class="say" type="button"><svg class="go" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><svg class="ii" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg><span>聽開場</span></button>
 </section>
 
-<section id="story" class=" mute" aria-label="節目開場">
+<section id="story" class=" voiced" aria-label="節目開場">
   <div id="talk">
     <div id="box"><div id="lines"><ul id="turns">
-<li data-who="marvin"><b>Marvin</b><p>歡迎收聽 Flide，我是 Marvin。今天想跟各位聊聊那些店收了，但歌還在的故事。</p></li>
-<li data-who="eva"><b>Eva</b><p>大家好我是 Eva。這主題聽起來也太感傷了吧，你今天是想逼哭誰啊？</p></li>
-<li data-who="marvin"><b>Marvin</b><p>其實一點都不感傷，那些店收攤的理由可體面了，什麼重整升級都有，反而是歌留得特別久。</p></li>
+<li data-who="marvin"><b>Marvin</b><p><span>歡迎收聽 Flide，</span><span>我是 Marvin。</span><span>今天想跟各位聊聊那些店收了，</span><span>但歌還在的故事。</span></p></li>
+<li data-who="eva"><b>Eva</b><p><span>大家好我是 Eva。</span><span>這主題聽起來也太感傷了吧，</span><span>你今天是想逼哭誰啊？</span></p></li>
+<li data-who="marvin"><b>Marvin</b><p><span>其實一點都不感傷，</span><span>那些店收攤的理由可體面了，</span><span>什麼重整升級都有，</span><span>反而是歌留得特別久。</span></p></li>
+<li data-who="eva"><b>Eva</b><p><span>講得那麼好聽，</span><span>不就是倒閉的包裝說法嗎？</span><span>到底留下了什麼歌啊？</span></p></li>
+<li data-who="marvin"><b>Marvin</b><p><span>最直接的就像謝霆鋒，</span><span>品牌叫鋒味，</span><span>他還真的唱了一首〈鋒味〉。</span></p></li>
+<li data-who="eva"><b>Eva</b><p><span>品牌名直接拿來當歌名也太自戀了吧，</span><span>所以這首現在算廣告歌嗎？</span></p></li>
+<li data-who="marvin"><b>Marvin</b><p><span>算不算廣告歌很難說，</span><span>不如我們先從第一首聊起，</span><span>看看歌裡到底留下了什麼滋味。</span></p></li>
     </ul></div></div>
     <button class="say" type="button"><svg class="go" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><svg class="ii" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg><span>聽開場</span></button>
     <div class="pair"><img class="marvin" src="host-marvin-resigned.png" alt=""><img class="eva" src="host-eva-deadpan.png" alt=""></div>
   </div>
+  <audio preload="none" src="e006-opening.m4a" data-seconds="49" data-starts='[0, 1.32, 2.58, 6.12, 8.28, 10.44, 12.66, 14.64, 17.04, 19.62, 22.2, 25.5, 26.52, 29.04, 30.9, 33.42, 35.28, 37.44, 40.86, 43.08, 45.6, 47.46]'></audio>
 </section>
 
 <section id="list" class="">
@@ -269,6 +274,7 @@
       <li class="plus" aria-hidden="true">＋</li>
       <li class="card"><span class="top">Apple Music</span><b>有效訂閱</b></li>
     </ul>
+    <p class="unlock ">完整語音節目需在 App 內解鎖</p>
   </div>
   <a class="badge-link" href="https://apps.apple.com/tw/app/id6838753737?pt=129858908&amp;ct=share_e006&amp;mt=8"><img src="app-store-badge.svg" alt="在 App Store 下載"></a>
   <p class="open-line">已經有 Flide？<a id="open" href="flide://ep/e006">在 App 裡打開這張</a></p>
