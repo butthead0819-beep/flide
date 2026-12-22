@@ -125,7 +125,7 @@
   html:not(.js) .say, .mute .say { display: none; }
   #story { position: relative; height: 415svh; }
   #talk { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
-  #box { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; }
+  #box { isolation: isolate; flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; }
   #lines { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 860px; padding: 0 var(--gut); overflow: hidden;
     -webkit-mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
   #turns { position: absolute; left: var(--gut); right: var(--gut); top: 0; will-change: transform; }
@@ -146,7 +146,8 @@
   .voiced #talk .say { margin: 16px 0; }
   .voiced #talk .pair img { height: min(24svh, 240px); }
   #talk .pair { flex: none; margin: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); gap: clamp(20px, 7vw, 90px); }
-  #talk .pair img { height: min(29svh, 290px); transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .45s; transform-origin: 50% 100%; }
+  /* 固定自己的圖層、不加陰影：不然 Safari 每換一行字幕就重畫一次半透明的貼紙，會閃 */
+  #talk .pair img { will-change: transform, opacity; filter: none; height: min(29svh, 290px); transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .45s; transform-origin: 50% 100%; }
   #talk[data-who=marvin] .eva, #talk[data-who=eva] .marvin { opacity: .34; transform: scale(.9); }
 
   /* 歌單與收尾 */
@@ -394,7 +395,7 @@
     const turn = units[i].closest('li');
     units.forEach((el, k) => el.classList.toggle('on', k === i));
     turns.forEach(el => el.classList.toggle('on', el === turn));
-    $('talk').dataset.who = turn.dataset.who;
+    if ($('talk').dataset.who !== turn.dataset.who) $('talk').dataset.who = turn.dataset.who;
     place();
   }
   function place() {
