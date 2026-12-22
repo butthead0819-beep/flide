@@ -15,319 +15,424 @@
 <meta property="og:image:height" content="800">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6838753737, app-argument=flide://ep/e006">
-<meta name="theme-color" content="#0b0c10">
+<meta name="theme-color" content="#000000">
 <style>
-  :root {
-    --void-top: #0b0c10;
-    --void-bottom: #040507;
-    --amber: #f5a02c;
-    /* 手機框：寬度看螢幕高度與寬度取小的，最後的平面畫面要放得下手機＋下方文字 */
-    --phone-w: min(62vw, 270px, 30vh);
-    --phone-h: calc(var(--phone-w) * 2.06);
-  }
+  :root { color-scheme: dark; --tint: 190, 133, 78; --ink: #f5f5f7; --soft: #a1a1a6; --line: rgba(255,255,255,.14); --gut: max(24px, 5vw); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--void-bottom); color: #fff; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
-    -webkit-font-smoothing: antialiased; }
-  body { background: linear-gradient(var(--void-top), var(--void-bottom)); }
+  body { background: #000; color: var(--ink); overflow-x: clip; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro TC", "PingFang TC", "Noto Sans TC", sans-serif; }
+  a { color: inherit; }
+  ul, ol { list-style: none; }
+  h1, h2 { font-weight: 600; line-height: 1.16; letter-spacing: -.005em; }
+  h1 span, h2 span, #words p span { display: inline-block; }
+  .none { display: none; }
+  :focus-visible { outline: 3px solid rgba(var(--tint), 1); outline-offset: 4px; }
 
-  #streaks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* 開場：封面滿版，兩位主持人站在前面 */
+  #hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    text-align: center; padding: 0 var(--gut) calc(44px + env(safe-area-inset-bottom)); overflow: hidden; }
+  #hero .bg { position: absolute; inset: 0 0 auto; height: 74svh; }
+  #hero .bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #hero .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.1) 40%, rgba(0,0,0,.72) 80%, #000); }
+  .pair { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, 2vw, 28px); margin-bottom: 26px; }
+  .pair img { height: min(28svh, 320px); width: auto; display: block; filter: drop-shadow(0 18px 26px rgba(0,0,0,.5)); }
+  #hero h1 { position: relative; font-size: clamp(34px, 6.4vw, 72px); }
+  #hero .line { position: relative; max-width: 34em; margin-top: 16px; color: #d2d2d7; text-wrap: pretty; }
+  #hero .have { position: relative; margin-top: 10px; font-size: 15px; color: var(--soft); } .have a { display: inline-block; padding: 10px 0; text-underline-offset: 4px; }
+  #hero .by { position: relative; margin-bottom: 8px; font-weight: 600; font-size: 17px; }
 
-  /* 舞台：手機在正常排版的位置，動畫只動 transform（最後回到 none＝平面） */
-  #stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 22px; padding: 24px 24px calc(24px + env(safe-area-inset-bottom)); perspective: 900px; }
-  #phone-wrap { perspective: 1100px; }
-  #phone { width: var(--phone-w); height: var(--phone-h); border-radius: calc(var(--phone-w) * 0.16);
-    background: #1b1d22; padding: calc(var(--phone-w) * 0.035); position: relative;
-    box-shadow: 0 0 0 1.5px #3a3d45, 0 30px 80px rgba(0,0,0,.6);
-    transform-origin: 50% 55%; will-change: transform; }
-  #screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--phone-w) * 0.13); overflow: hidden;
-    background: linear-gradient(var(--void-top), var(--void-bottom)); }
-  .island { position: absolute; top: 2.2%; left: 50%; width: 30%; height: 3.6%; transform: translateX(-50%);
-    background: #000; border-radius: 99px; }
-  .close { position: absolute; top: 8.5%; left: 7%; width: 7%; aspect-ratio: 1; opacity: .5; }
-  .close::before, .close::after { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 1.5px; background: #fff; }
-  .close::before { transform: rotate(45deg); } .close::after { transform: rotate(-45deg); }
-  #cover { position: absolute; top: 14%; left: 7.5%; width: 85%; aspect-ratio: 1; border-radius: 6%; overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,.55); will-change: transform; }
-  #cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  #cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 48%, rgba(0,0,0,.78)); }
-  .badge { position: absolute; left: 7%; bottom: 25%; z-index: 1; background: var(--amber); color: #000; font-weight: 800;
-    font-size: calc(var(--phone-w) * .036); letter-spacing: .08em; padding: .25em .7em; border-radius: 99px; }
-  .ctitle { position: absolute; left: 7%; right: 7%; bottom: 6%; z-index: 1; font-weight: 700; line-height: 1.25;
-    font-size: calc(var(--phone-w) * .064); }
-  .song { position: absolute; top: 58.5%; left: 7.5%; right: 7.5%; text-align: center; line-height: 1.4; }
-  .song b { display: block; font-size: calc(var(--phone-w) * .048); font-weight: 600; }
-  .song span { font-size: calc(var(--phone-w) * .038); opacity: .55; }
-  /* 彈珠降落的位置（Stage：螢幕高 72%）；地上那圈陰影會跟著手機一起被壓扁 */
-  #slot { position: absolute; top: 72%; left: 50%; width: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); }
-  #slot::after { content: ""; position: absolute; left: 12%; right: 12%; top: 78%; height: 20%; border-radius: 50%;
-    background: radial-gradient(rgba(0,0,0,.65), transparent 70%); opacity: var(--shadow, 0); filter: blur(2px); }
-  .hint { position: absolute; bottom: 5%; width: 100%; text-align: center; font-size: calc(var(--phone-w) * .036); opacity: .4; }
+  /* 三個操作：手機固定在畫面中，捲動推著它演 */
+  #demo { position: relative; height: 620svh; }
+  #pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; justify-items: center; align-content: center;
+    grid-template-rows: auto auto; row-gap: clamp(16px, 3svh, 32px); padding: 16px var(--gut);
+    --ph: min(calc(100svh - 212px), 660px, 164vw); --pw: calc(var(--ph) / 2.09); }
+  #pin::before { content: ""; position: absolute; left: 50%; top: 56%; width: 150vmax; height: 110vmax; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(var(--tint), .2), transparent 72%); }
+  #words { position: relative; width: 100%; max-width: 640px; height: 112px; text-align: center; }
+  #words li { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; will-change: opacity, transform; }
+  #words h2 { font-size: clamp(32px, 5vw, 52px); }
+  #words p { margin-top: 8px; color: var(--soft); font-size: 17px; line-height: 1.45; }
 
-  /* 彈珠：一直是螢幕座標的球（從哪個角度看都是圓的），降落後每一格對準手機上的 slot */
-  #marble { position: fixed; left: 0; top: 0; width: 100px; height: 100px; border-radius: 50%; pointer-events: none;
-    will-change: transform; z-index: 5;
-    background:
-      radial-gradient(circle at 34% 28%, rgba(255,255,255,.95) 0 4%, rgba(255,255,255,.35) 9%, transparent 22%),
-      radial-gradient(circle at 40% 36%, #b9bec7 0%, #7d828c 28%, #4a4e56 58%, #24262b 86%, #17181b 100%);
-    box-shadow: inset -10px -14px 24px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06),
-      0 0 40px 6px rgba(150,170,205,.22); }
-  #marble::after { content: ""; position: absolute; inset: -2px; border-radius: 50%;
-    background: radial-gradient(circle at 70% 78%, rgba(160,180,215,.28), transparent 45%); }
+  #rig { position: relative; width: var(--pw); height: var(--ph); perspective: 1400px; }
+  #phone { position: absolute; inset: 0; z-index: 1; border-radius: calc(var(--pw) * .168); padding: calc(var(--pw) * .032); will-change: transform;
+    background: linear-gradient(100deg, #55575c, #2a2b2e 9%, #1a1b1d 50%, #2a2b2e 91%, #5d5f64);
+    box-shadow: 0 0 0 1px #0a0a0b, inset 0 0 0 1.5px rgba(255,255,255,.16), 0 40px 90px rgba(0,0,0,.65); }
+  #phone::before, #phone::after { content: ""; position: absolute; background: #3a3b3f; width: 3px; border-radius: 2px; }
+  #phone::before { left: -3px; top: 22%; height: 15%; } #phone::after { right: -3px; top: 25%; height: 11%; }
+  #screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--pw) * .138); overflow: hidden; isolation: isolate;
+    font-size: calc(var(--pw) * .0435); line-height: 1.35; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(120% 52% at 50% 26%, rgba(var(--tint), .3), transparent), #050506; }
+  .island { position: absolute; z-index: 9; top: 1.7%; left: 50%; width: 29%; height: 3.9%; transform: translateX(-50%); background: #000; border-radius: 99px; }
+  #cover { position: absolute; top: 14%; left: 8.5%; width: 83%; aspect-ratio: 1; overflow: hidden; border-radius: 2.5%; box-shadow: 0 1.2em 2.4em rgba(0,0,0,.5); }
+  #cover img { display: block; } #cover > img { width: 100%; height: 100%; object-fit: cover; }
+  .num { display: inline-block; background: #f5a02c; color: #000; font-weight: 700; font-size: .72em; border-radius: 99px; padding: .15em .75em; }
+  #meta { position: absolute; top: 54.6%; left: 8.5%; right: 8.5%; will-change: transform, opacity; }
+  #meta b, #meta span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #meta b { font-size: 1.24em; font-weight: 600; } #meta span { color: rgba(255,255,255,.55); font-size: .94em; }
 
-  /* 滑翔時往右冒 ❤️、往左冒 👎；示範時也一樣 */
-  .flare { position: fixed; left: 0; top: 0; font-size: 22px; line-height: 1; pointer-events: none; z-index: 6;
-    opacity: 0; will-change: transform, opacity; }
-  .hint { transition: opacity .35s; }
-  .hint.demo { font-size: calc(var(--phone-w) * .052); font-weight: 600; }
+  #rail { position: absolute; top: 72%; left: 7%; right: 7%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent); }
+  #floor { position: absolute; top: 81.6%; left: 50%; width: 52%; height: 3%; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(var(--tint), .34), transparent); }
+  #marble { position: absolute; top: 72%; left: 50%; width: 31%; aspect-ratio: 1; margin: calc(var(--pw) * -.145) 0 0 calc(var(--pw) * -.145);
+    appearance: none; -webkit-appearance: none; border: 0; border-radius: 50%; cursor: grab; touch-action: pan-y; will-change: transform;
+    -webkit-tap-highlight-color: transparent; color: #fff; background:
+      radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,255,255,.3) 7%, transparent 19%),
+      radial-gradient(circle at 66% 76%, rgba(var(--tint), 1), transparent 46%),
+      radial-gradient(circle at 60% 36%, rgba(var(--tint), .55), transparent 46%),
+      radial-gradient(circle at 50% 46%, #2b2c31, #0c0c0f 70%); }
+  #marble:active { cursor: grabbing; }
+  #marble::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), inset -.3em -.5em 1em rgba(0,0,0,.6), inset .1em .2em .6em rgba(255,255,255,.16), 0 0 2.6em rgba(var(--tint), .4); }
+  #lit, #dark { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
+  #lit { background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.62), rgba(var(--tint), .5) 65%, transparent); box-shadow: 0 0 3.4em rgba(var(--tint), .95); }
+  #dark { background: rgba(0,0,0,.66); }
+  #ring { position: absolute; top: 72%; left: 50%; width: 31%; aspect-ratio: 1; margin: calc(var(--pw) * -.145) 0 0 calc(var(--pw) * -.145);
+    border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75); opacity: 0; pointer-events: none; }
+  .mark { position: absolute; inset: 31%; width: 38%; height: 38%; opacity: 0; pointer-events: none; }
+  #like { color: #ff375f; } #nope { color: #fff; }
+  #play { position: absolute; top: 85.5%; left: 50%; width: 3em; height: 3em; margin: -1.5em 0 0 -1.5em; padding: .92em; opacity: 0; border: 1px solid rgba(255,255,255,.18); border-radius: 50%;
+    background: rgba(255,255,255,.12); color: #fff; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #play svg { display: block; width: 100%; height: 100%; }
+  #foot { position: absolute; bottom: 4%; left: 6%; right: 6%; text-wrap: balance; text-align: center; font-size: .84em; color: rgba(255,255,255,.66); }
+  #foot i { display: block; width: .6em; height: .6em; margin: 0 auto .1em; border: solid; border-width: 1.5px 0 0 1.5px; transform: rotate(45deg); opacity: .8; }
 
-  /* 平面之後淡入的內容 */
-  #info { width: min(86vw, 420px); text-align: center; opacity: 0; transform: translateY(14px);
-    transition: opacity .8s ease, transform .8s ease; }
-  #info.show { opacity: 1; transform: none; }
-  #line { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,.86); margin-bottom: 18px; }
+  /* 點歌頁：頁面往上推，它就跟著上來 */
+  #sheet { position: absolute; z-index: 5; inset: 6.8% 0 0; border-radius: 1.6em 1.6em 0 0; background: #111114; box-shadow: 0 -1px 0 rgba(255,255,255,.12), 0 -2em 4em rgba(0,0,0,.6);
+    padding: 1.1em 1.1em 0; transform: translateY(102%); will-change: transform; }
+  #sheet .t { text-align: center; font-weight: 600; }
+  #field { display: flex; align-items: center; gap: .5em; margin-top: .9em; padding: .55em .8em; border-radius: .8em; background: rgba(120,120,128,.26); white-space: nowrap; overflow: hidden; }
+  #field svg { flex: none; width: 1em; opacity: .55; }
+  #q { color: rgba(255,255,255,.5); } #q.on { color: #fff; } #q.on::after { content: ""; display: inline-block; width: 1.5px; height: 1.05em; margin-left: 1px; vertical-align: -.17em; background: rgb(var(--tint)); }
+  #sheet h3 { font-size: .94em; font-weight: 600; margin: 1.3em 0 .5em; }
+  #browse, #found { position: absolute; left: 1.1em; right: 1.1em; } #found { opacity: 0; }
+  #found li { padding: .6em 0; border-bottom: 1px solid var(--line); } #found b, #found span { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #found span { color: rgba(255,255,255,.5); font-size: .84em; }
+  #card { position: relative; overflow: hidden; border-radius: 1em; aspect-ratio: 1; }
+  #card > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #card > div { position: absolute; inset: auto 0 0; padding: 4em 1em 1em; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+  #card strong { display: block; font-size: 1.2em; line-height: 1.3; margin-top: .3em; }
+
+  /* 對談：像歌詞一樣，講到哪句亮哪句 */
+  #tell { text-align: center; padding: clamp(72px, 14svh, 150px) var(--gut) 0; }
+  #tell h2 { font-size: clamp(32px, 5vw, 52px); }
+  /* 開場語音（有錄音檔的集才有）：按了才出聲 */
+  .say { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; padding: 0 1.25em; border: 0; border-radius: 99px; background: #f5f5f7; color: #000; font: inherit; font-weight: 600;
+    font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .say svg { width: .95em; height: .95em; } .say .ii, .say.on .go { display: none; } .say.on .ii { display: block; }
+  #tell .say { margin-top: 26px; min-height: 50px; padding: 0 1.6em; }
+  #talk .say { flex: none; margin: 6px 0 18px; background: rgba(255,255,255,.14); color: var(--ink); }
+  html:not(.js) .say, .mute .say { display: none; }
+  #story { position: relative; height: 340svh; }
+  #talk { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+  #box { isolation: isolate; flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; }
+  #lines { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 860px; padding: 0 var(--gut); overflow: hidden;
+    -webkit-mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+  #turns { position: absolute; left: var(--gut); right: var(--gut); top: 0; will-change: transform; }
+  #turns li { padding-bottom: clamp(28px, 5svh, 48px); opacity: .24; transition: opacity .45s; }
+  #turns li.on { opacity: 1; }
+  #turns b { font-weight: 600; font-size: 17px; color: var(--soft); }
+  #turns p { font-weight: 600; font-size: clamp(25px, 4.2vw, 44px); line-height: 1.38; text-wrap: pretty; }
+  /* 有語音：字幕放在框裡，一小句一行，跟著聲音往上捲 */
+  .voiced #talk { padding-top: calc(20px + env(safe-area-inset-top)); }
+  .voiced #box { width: min(100% - 40px, 680px); border-radius: 28px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+    background: linear-gradient(160deg, rgba(var(--tint), .34), rgba(var(--tint), .12)), #0d0d0f; }
+  .voiced #lines { padding: 0; } .voiced #turns { left: clamp(22px, 5vw, 40px); right: clamp(22px, 5vw, 40px); }
+  .voiced #turns li { opacity: 1; padding-bottom: 14px; }
+  .voiced #turns b { display: block; font-size: 15px; opacity: .45; transition: opacity .4s; } .voiced #turns li.on b { opacity: 1; }
+  .voiced #turns p { font-size: clamp(23px, 3.2vw, 34px); font-weight: 700; line-height: 1.32; }
+  .voiced #turns span { display: block; padding: 7px 0; opacity: .3; transform-origin: 0 50%; transform: scale(.96); transition: opacity .4s, transform .5s cubic-bezier(.3,.9,.3,1); }
+  .voiced #turns span.on { opacity: 1; transform: none; }
+  .voiced #talk .say { margin: 16px 0; }
+  .voiced #talk .pair img { height: min(24svh, 240px); }
+  #talk .pair { flex: none; margin: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); gap: clamp(20px, 7vw, 90px); }
+  /* 固定自己的圖層、不加陰影：不然 Safari 每換一行字幕就重畫一次半透明的貼紙，會閃 */
+  #talk .pair img { will-change: transform, opacity; filter: none; height: min(29svh, 290px); transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .45s; transform-origin: 50% 100%; }
+  #talk[data-who=marvin] .eva, #talk[data-who=eva] .marvin { opacity: .34; transform: scale(.9); }
+
+  /* 歌單與收尾 */
+  #list { max-width: 860px; margin: 0 auto; padding: clamp(72px, 13svh, 140px) var(--gut) 0; }
+  #list h2 { font-size: clamp(32px, 5vw, 52px); margin-bottom: 28px; }
+  #list ol { counter-reset: n; }
+  #list li { counter-increment: n; display: grid; grid-template-columns: 2.2em minmax(0,1fr); padding: 15px 0; border-top: 1px solid var(--line); }
+  #list li::before { content: counter(n); grid-row: 1 / 3; color: var(--soft); font-variant-numeric: tabular-nums; }
+  #list b { font-weight: 600; font-size: 19px; line-height: 1.4; } #list span { color: var(--soft); font-size: 15px; }
+  #get { text-align: center; padding: clamp(96px, 18svh, 180px) var(--gut) calc(72px + env(safe-area-inset-bottom)); background: radial-gradient(90% 60% at 50% 100%, rgba(var(--tint), .2), transparent); }
+  #get h2 { font-size: clamp(34px, 5.6vw, 60px); margin-bottom: 28px; }
+  /* 需要兩樣東西。Apple Music 只用文字：它的圖示規範只准拿來連到音樂內容，不能表示「需要訂閱」 */
+  #need { width: min(100%, 420px); margin: 0 auto 26px; }
+  #need > p { margin-bottom: 14px; color: var(--soft); }
+  #need ul { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  #need .card { height: 148px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 16px 8px; border-radius: 24px; background: rgba(255,255,255,.08); }
+  #need .top { flex: 1; display: flex; align-items: center; font-size: 21px; font-weight: 600; white-space: nowrap; } #need .top img { width: 64px; height: 64px; display: block; }
+  #need b { font-size: 17px; font-weight: 600; line-height: 1.4; } #need .plus { font-size: 26px; color: var(--soft); }
   /* Apple 官方徽章：原圖不改色不改字，螢幕上至少 40px 高、四周留白 */
-  .badge-link { display: inline-block; padding: 6px; }
-  .badge-link img { height: 46px; width: auto; display: block; }
-  .open-line { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,.55); }
-  .open-line a { color: rgba(255,255,255,.85); text-decoration: underline; text-underline-offset: 3px; }
-  .note { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.38); }
-  .skip { position: fixed; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); font-size: 12px;
-    color: rgba(255,255,255,.35); z-index: 6; transition: opacity .4s; }
+  .badge-link { display: inline-block; padding: 8px; } .badge-link img { height: 50px; width: auto; display: block; }
+  .open-line { margin-top: 14px; color: #d2d2d7; } .open-line a { display: inline-block; padding: 8px 0; text-underline-offset: 4px; }
+  .note { text-wrap: balance; margin-top: 22px; font-size: 14px; color: var(--soft); }
+  .legal { max-width: 36em; margin: 10px auto 0; font-size: 12px; line-height: 1.5; color: #86868b; text-wrap: balance; }
+
+  @media (min-width: 900px) {
+    /* 桌面：字在左、手機在中間偏右 */
+    #pin { grid-template: auto / minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; column-gap: 24px; max-width: none;
+      padding: 0 max(6vw, calc((100vw - 1240px) / 2)); --ph: min(82svh, 760px); }
+    #words { height: 220px; text-align: left; } #words li { justify-content: center; }
+    #words h2 { font-size: clamp(48px, 5.4vw, 76px); } #words p { font-size: 21px; margin-top: 14px; }
+    #hero .pair img { height: min(35svh, 350px); }
+  }
+  /* 沒有 JS：全部照順序攤開，內容一樣讀得到 */
+  html:not(.js) #demo, html:not(.js) #story { height: auto; }
+  html:not(.js) #pin, html:not(.js) #talk, html:not(.js) #lines, html:not(.js) #turns { position: relative; height: auto; left: 0; right: 0; }
+  html:not(.js) #words { height: auto; } html:not(.js) #words li { position: static; opacity: 1; margin-bottom: 24px; }
+  html:not(.js) #turns li, html:not(.js) #turns span { opacity: 1; }
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<canvas id="streaks"></canvas>
 
-<div id="stage">
-  <div id="phone-wrap">
-    <div id="phone">
-      <div id="screen">
+<header id="hero">
+  <div class="bg"><img src="e006.jpg" alt=""></div>
+  <div class="pair"><img src="host-marvin-resigned.png" alt="Marvin"><img src="host-eva-deadpan.png" alt="Eva"></div>
+  <p class="by">Marvin 和 Eva，講一張歌單的故事</p>
+  <h1><span>店收了，</span><span>歌還在</span></h1>
+  <p class="line">曲奇、義法餐廳、咖啡、潮牌、手搖飲，七家跟歌手有關的店一家家收了。</p>
+  <p class="have"><a href="flide://ep/e006">已經有 Flide？在 App 裡打開</a></p>
+</header>
+
+<main>
+<section id="demo" aria-label="Flide 怎麼用">
+  <div id="pin">
+    <ul id="words">
+      <li><h2>左右滑動。</h2><p><span>右滑，收進喜歡，學你的口味。</span><span>左滑，這首以後自動跳過。</span></p></li>
+      <li><h2>上推搜尋。</h2><p><span>找你要的歌，</span><span>或 Flide 為你挑的歌。</span></p></li>
+      <li><h2>按下，就播放。</h2><p><span>不知道聽什麼？</span><span>直接從你的口味開始。</span></p></li>
+    </ul>
+    <div id="rig">
+      <div id="phone"><div id="screen">
         <div class="island"></div>
-        <div class="close"></div>
         <div id="cover">
           <img src="e006.jpg" alt="EP 06 封面">
-          <div class="badge">EP 06</div>
-          <div class="ctitle">店收了，歌還在</div>
         </div>
-        <div class="song"><b>鋒味</b><span>謝霆鋒</span></div>
-        <div id="slot"></div>
-        <div class="hint" id="hint">輕點開始・上滑點歌</div>
-      </div>
+        <div id="meta"><b>鋒味</b><span>謝霆鋒</span></div>
+        <div id="rail"></div><div id="floor"></div>
+        <div id="ring"></div>
+        <button id="marble" type="button" aria-label="彈珠：左右拖動，或點一下開始"><span id="lit"></span><span id="dark"></span><svg class="mark" id="nope" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3.5h3.2v11H2zM7 3.6C8 3 9.300 2.700 10.700 2.700h5.600c1.300 0 2.300.8 2.600 2l1.700 6.300c.4 1.700-.8 3.300-2.500 3.300h-4l.7 3.900c.3 1.600-.8 3.100-2.400 3.100-.5 0-.9-.3-1.100-.7L7 14z"/></svg><svg class="mark" id="like" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.200C5.200 16.400 2 12.900 2 8.800 2 5.700 4.400 3.300 7.300 3.300c1.900 0 3.600 1 4.700 2.600 1.100-1.600 2.800-2.600 4.700-2.600 2.900 0 5.300 2.400 5.300 5.500 0 4.100-3.200 7.600-10 12.400z"/></svg></button>
+        <button id="play" type="button" aria-label="開始"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2.500l12 7.500-12 7.500z"/></svg></button>
+        <div id="foot"><i></i><span id="ft">上滑點歌</span></div>
+        <div id="sheet">
+          <p class="t">指定播放</p>
+          <div id="field"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="6.700" cy="6.700" r="4.700"/><path d="M10.300 10.300L14.500 14.500"/></svg><span id="q">歌名、專輯、歌手、歌單</span></div>
+          <div id="browse"><h3>Flide 為你準備</h3><div id="card"><img src="e006.jpg" alt=""><div><span class="num">EP 06</span><strong>店收了，歌還在</strong></div></div></div>
+          <div id="found"><h3>Apple Music 歌曲</h3><ul></ul></div>
+        </div>
+      </div></div>
     </div>
   </div>
-  <div id="info">
-    <p id="line">曲奇、義法餐廳、咖啡、潮牌、手搖飲，七家跟歌手有關的店一家家收了。</p>
-    <a class="badge-link" href="https://apps.apple.com/tw/app/id6838753737?pt=129858908&amp;ct=share_e006&amp;mt=8"><img src="app-store-badge.svg" alt="在 App Store 下載"></a>
-    <p class="open-line">已經有 Flide？<a id="open" href="flide://ep/e006">在 App 裡打開這張</a></p>
-    <p class="note">Flide 用 Apple Music 播歌</p>
-  </div>
-</div>
+</section>
 
-<div id="marble"></div>
-<div class="skip" id="skip">點一下略過</div>
+<section id="tell" class=" mute">
+  <h2><span>這張歌單的故事，</span><span>Marvin 和 Eva 來講。</span></h2>
+  <button class="say" type="button"><svg class="go" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><svg class="ii" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg><span>聽開場</span></button>
+</section>
+
+<section id="story" class=" mute" aria-label="節目開場">
+  <div id="talk">
+    <div id="box"><div id="lines"><ul id="turns">
+<li data-who="marvin"><b>Marvin</b><p>歡迎收聽 Flide，我是 Marvin。今天想跟各位聊聊那些店收了，但歌還在的故事。</p></li>
+<li data-who="eva"><b>Eva</b><p>大家好我是 Eva。這主題聽起來也太感傷了吧，你今天是想逼哭誰啊？</p></li>
+<li data-who="marvin"><b>Marvin</b><p>其實一點都不感傷，那些店收攤的理由可體面了，什麼重整升級都有，反而是歌留得特別久。</p></li>
+    </ul></div></div>
+    <button class="say" type="button"><svg class="go" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><svg class="ii" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg><span>聽開場</span></button>
+    <div class="pair"><img class="marvin" src="host-marvin-resigned.png" alt=""><img class="eva" src="host-eva-deadpan.png" alt=""></div>
+  </div>
+</section>
+
+<section id="list" class="">
+  <h2>這張歌單，7 首歌。</h2>
+  <ol>
+<li><b>鋒味</b><span>謝霆鋒</span></li>
+<li><b>我不配</b><span>周杰倫</span></li>
+<li><b>第二人生</b><span>五月天</span></li>
+<li><b>窮得只剩音樂</b><span>吳克群</span></li>
+<li><b>不潮不用花錢</b><span>林俊傑</span></li>
+<li><b>收場</b><span>羅志祥</span></li>
+<li><b>原諒我</b><span>蕭敬騰</span></li>
+  </ol>
+</section>
+</main>
+
+<footer id="get">
+  <h2>故事的後來，<span>在 Flide 裡聽。</span></h2>
+  <div id="need">
+    <p>要聽，需要這兩樣</p>
+    <ul>
+      <li class="card"><span class="top"><img src="flide-icon.png" alt=""></span><b>Flide App</b></li>
+      <li class="plus" aria-hidden="true">＋</li>
+      <li class="card"><span class="top">Apple Music</span><b>有效訂閱</b></li>
+    </ul>
+  </div>
+  <a class="badge-link" href="https://apps.apple.com/tw/app/id6838753737?pt=129858908&amp;ct=share_e006&amp;mt=8"><img src="app-store-badge.svg" alt="在 App Store 下載"></a>
+  <p class="open-line">已經有 Flide？<a id="open" href="flide://ep/e006">在 App 裡打開這張</a></p>
+  <p class="note">iPhone（iOS 26 以上）・台灣 App Store</p>
+  <p class="legal">Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
+</footer>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const phone = $('phone'), slot = $('slot'), marble = $('marble'), info = $('info'), cover = $('cover');
-  const canvas = $('streaks'), ctx = canvas.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = x => Math.min(1, Math.max(0, x));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = x => x * x * (3 - 2 * x);
+  const out = x => 1 - Math.pow(1 - x, 3);
+  const pulse = (p, a, b, c, d) => ease(seg(p, a, b)) * (1 - ease(seg(p, c, d)));   // a→b 出現、c→d 收回
+  const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  const seen = (el, v) => { el.style.opacity = v.toFixed(3); };
 
-  // 時間軸（秒）：左右滑翔（右冒 ❤️、左冒 👎）→ 鎖定降落軌道 → 降落 → 拉近 → 翻成俯視 → 示範右滑喜歡、左滑不喜歡
-  const T = { appear: 0.2, lockStart: 2.2, lockEnd: 3.4, landStart: 3.0, landEnd: 4.5,
-              pullStart: 4.6, pullEnd: 6.2, pitchStart: 5.6, pitchEnd: 7.9,
-              demoStart: 8.1, demoEnd: 12.9, infoAt: 12.6 };
-  // 示範一邊：吸過去 0.9 秒、停 0.6 秒、回中間 0.8 秒（照 App 第一次的提示節奏）
-  const DEMO = [
-    { at: T.demoStart, dir: 1, text: '右滑：喜歡，多放這種' },
-    { at: T.demoStart + 2.5, dir: -1, text: '左滑：不喜歡，換一首' },
-  ];
-  const DEMO_IN = 0.9, DEMO_HOLD = 0.6, DEMO_OUT = 0.8;
-  const TILT = 64;              // 滑翔時手機躺下的角度（像從空中看跑道）
+  const songs = [...document.querySelectorAll('#list li')].map(li => [li.querySelector('b').textContent, li.querySelector('span').textContent]);
+  if (!songs.length) songs.push(['', '']);
+  const words = [...$('words').children], turns = [...$('turns').children];
+  const [mTitle, mArtist] = $('meta').children;
+  const query = songs[0][0].replace(/\s*[（(].*$/, '');          // 搜尋框打的就是第一首歌名
+  const hits = songs.filter(s => query && s[0].includes(query));  // 結果只列歌單裡真的對得到的歌
+  const row = (ul, [t, a]) => {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+    b.textContent = t; s.textContent = a; li.append(b, s); ul.append(li);
+  };
+  hits.forEach(s => row($('found').lastElementChild, s));
 
-  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const seg = (t, a, b) => clamp((t - a) / (b - a));
-  const easeOut = x => 1 - Math.pow(1 - x, 3);
-  const smooth = x => x * x * (3 - 2 * x);
-  // 有彈性的到位：從靜止慢慢加速、衝過頭一點、回彈停住（欠阻尼彈簧的步階響應）
-  const spring = u => { if (u <= 0) return 0; if (u >= 1) return 1; const x = Math.pow(u, 1.6);
-    return 1 + Math.exp(-5.5 * x) * (-Math.cos(7 * x) - (5.5 / 7) * Math.sin(7 * x)); };
-  const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const lerp = (a, b, k) => a + (b - a) * k;
+  // 使用者自己拖彈珠：grab＝-1～1；放開彈回；拉過門檻照 App 規則反應
+  let grab = 0, held = false, x0 = 0, moved = false, offset = 0, tapAt = -9, p = 0;
+  // 開播：待機時自己按播放鈕或彈珠，或捲過 PRESS 替他按；一直播到往回捲離這一段。go＝0→1 的轉場
+  let started = false, startAt = 0, go = 0, judged = '';
+  const marble = $('marble');
+  marble.addEventListener('pointerdown', e => { held = true; moved = false; x0 = e.clientX; marble.setPointerCapture(e.pointerId); });
+  marble.addEventListener('pointermove', e => {
+    if (!held) return;
+    const d = (e.clientX - x0) / ($('screen').offsetWidth * .3);
+    if (Math.abs(d) > .08) moved = true;
+    if (moved) grab = Math.max(-1, Math.min(1, d));
+  });
+  marble.addEventListener('pointerup', () => { if (held && moved && grab <= -.9 && !idle()) offset++; held = false; });
+  marble.addEventListener('pointercancel', () => { held = false; });   // 被頁面捲動搶走：不算滑
+  marble.addEventListener('click', () => { if (moved) return; tapAt = performance.now() / 1000; if (p >= DOWN[1]) started = true; });
 
-  // 背景流星：從消失點往外流，速度跟著滑翔速度
-  let W, H, dpr, stars = [];
-  function resize() {
-    dpr = Math.min(2, devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  $('play').addEventListener('click', () => { started = true; });
+
+  // 頁面捲到哪、手機就演到哪（0～1）
+  const R = [.05, .10, .15, .20], L = [.21, .26, .29, .34], NEXT = .275;
+  const UP = [.38, .47], TYPE = [.49, .55], CLEAR = .59, DOWN = [.66, .70], PRESS = .82;
+  const on = () => started || p >= PRESS, idle = () => p >= CLEAR && !on();   // 待機＝點歌頁收下去、還沒按播放
+
+  function drawDemo(now) {
+    const bob = calm ? 0 : Math.sin(now * 1.6);
+    // 進場：從微微後仰立起來
+    const box = $('demo').getBoundingClientRect(), enter = calm ? 1 : out(clamp(1 - box.top / innerHeight));
+    $('phone').style.transform = `translateY(${(1 - enter) * 60}px) rotateX(${(1 - enter) * 24}deg) scale(${.92 + .08 * enter})`;
+
+    const at = [[-1, 0, .35, .375], [.375, .40, .675, .695], [.695, .715, 2, 3]];
+    words.forEach((el, i) => {
+      const [a, b, c, d] = at[i], v = pulse(p, a, b, c, d);
+      seen(el, v); el.style.transform = calm ? '' : `translateY(${(p < c ? 1 - v : v - 1) * 18}px)`;
+    });
+
+    // 一、左右滑
+    if (!held) grab *= Math.exp(-dt * 13);
+    const since = now - tapAt, tapped = since < .9;
+    if (p < DOWN[0]) started = false;
+    const playing = on(), wait = idle();
+    const lean = wait ? 0 : Math.max(-1, Math.min(1, pulse(p, ...R) - pulse(p, ...L) + grab));
+    if (!playing) startAt = 0; else if (!startAt) startAt = now;
+    const run = playing ? now - startAt : 0;
+    go = calm ? +playing : go + (playing - go) * (1 - Math.exp(-dt * 7));
+    const press = Math.max(since < .3 ? Math.sin(since / .3 * Math.PI) : 0, held && !moved ? .8 : 0);
+    marble.style.transform = `translate(${lean * 82}%, ${bob * 2}%) scale(${1 - press * .1})`;
+    seen($('lit'), Math.max(0, lean) * .75 + go * (.28 + (calm ? 0 : .12 * Math.sin(now * 3.2))));
+    seen($('dark'), Math.max(0, -lean));
+    seen($('like'), Math.max(0, lean * 1.6 - .6)); seen($('nope'), Math.max(0, -lean * 1.6 - .6));
+    $('like').style.transform = `scale(${.6 + .4 * Math.max(0, lean)})`; $('nope').style.transform = `scale(${.6 + .4 * Math.max(0, -lean)})`;
+
+    // 三、開播：待機沒有封面和歌名，按下才出現（同 App）
+    const has = wait ? 0 : p >= CLEAR ? go : 1;
+    seen($('cover'), has);
+    const ready = wait ? out(seg(p, ...DOWN)) : 0, push = pulse(p, PRESS - .02, PRESS, 2, 3);
+    seen($('play'), ready); $('play').disabled = ready < 1; $('play').style.transform = `scale(${1 - push * .14})`;
+    const swap = calm ? 0 : pulse(p, NEXT - .012, NEXT, NEXT, NEXT + .014);
+    const s = songs[(offset + (p >= CLEAR ? 2 : p >= NEXT ? 1 : 0)) % songs.length];
+    text(mTitle, s[0]); text(mArtist, s[1]);
+    seen($('meta'), (1 - swap) * has); $('meta').style.transform = `translateX(${-swap * 14}%)`;
+    // 小字用 App 的原句；歌名記住滑下去那一首（左滑後畫面已經換歌）
+    if (Math.abs(lean) <= .5) judged = ''; else if (!judged) judged = p > L[0] && p < L[3] && !held ? songs[offset % songs.length][0] : s[0];
+    const foot = lean > .5 ? `記下：喜歡〈${judged}〉` : lean < -.5 ? `記下：不喜歡〈${judged}〉` : '上滑點歌';
+    text($('ft'), foot); $('foot').firstElementChild.style.visibility = foot === '上滑點歌' ? '' : 'hidden';
+    const wave = tapped ? since / .9 : playing && !calm ? clamp((run - .25) / 1.1) : 0;
+    seen($('ring'), wave > 0 && wave < 1 ? (1 - wave) * .8 : 0); $('ring').style.transform = `scale(${1 + out(wave) * 1.5})`;
+
+    // 二、點歌頁：頁面往上推、它就上來，看完收下去
+    const up = out(seg(p, ...UP)) * (1 - out(seg(p, ...DOWN)));
+    $('sheet').style.transform = `translateY(${(1 - up) * 102}%)`;
+    const n = p < CLEAR ? Math.ceil(seg(p, ...TYPE) * query.length) : 0;
+    text($('q'), n ? query.slice(0, n) : '歌名、專輯、歌手、歌單'); $('q').classList.toggle('on', n > 0);
+    const found = n > 0 ? 1 : 0; seen($('found'), found); seen($('browse'), 1 - found);
   }
-  resize(); addEventListener('resize', resize);
-  for (let i = 0; i < 140; i++) stars.push({ a: Math.random() * Math.PI * 2, r: Math.random(), s: .4 + Math.random() * .8 });
 
-  function drawStreaks(speed, alpha, vx, vy) {
-    ctx.clearRect(0, 0, W, H);
-    if (alpha <= 0.01) return;
-    const cx = W / 2 + vx, cy = H * .42 + vy, R = Math.hypot(W, H) * .6;
-    for (const st of stars) {
-      st.r += speed * st.s * 0.012;
-      if (st.r > 1) { st.r = 0.02; st.a = Math.random() * Math.PI * 2; }
-      const r1 = st.r * st.r * R, r0 = Math.max(0, r1 - (8 + 90 * speed) * st.r);
-      const ca = Math.cos(st.a), sa = Math.sin(st.a);
-      ctx.strokeStyle = `rgba(200,215,240,${alpha * Math.min(1, st.r * 2.2) * .55})`;
-      ctx.lineWidth = .6 + st.r * 1.6;
-      ctx.beginPath(); ctx.moveTo(cx + ca * r0, cy + sa * r0); ctx.lineTo(cx + ca * r1, cy + sa * r1); ctx.stroke();
+  // 開場語音：播的時候照錄音的時間亮，沒播就照捲動亮
+  const voice = document.querySelector('#story audio'), starts = voice ? JSON.parse(voice.dataset.starts) : [];
+  const units = voice ? [...document.querySelectorAll('#turns span')] : turns;   // 有語音：一小句一行；沒有：一人一段
+  let follow = false, restY = 0;
+  if (voice) {
+    const says = [...document.querySelectorAll('.say')], left = () => { const s = Math.max(0, Math.ceil(voice.dataset.seconds - (voice.ended ? 0 : voice.currentTime))); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    const label = () => says.forEach(b => { b.classList.toggle('on', !voice.paused); text(b.lastElementChild, `${voice.paused ? (voice.currentTime && !voice.ended ? '繼續聽' : '聽開場') : '暫停'} ${left()}`); });
+    ['play', 'pause', 'ended', 'timeupdate'].forEach(e => voice.addEventListener(e, label));
+    says.forEach((b, k) => b.addEventListener('click', () => {
+      if (!voice.paused) return voice.pause();
+      voice.play().catch(label);   // 播不出來：字照樣能捲著看
+      if (!k) $('story').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    }));
+    label();
+  }
+
+  let current = -1;
+  function drawStory() {
+    if (!turns.length) return;
+    const box = $('story').getBoundingClientRect(), q = clamp(-box.top / (box.height - innerHeight));
+    let i = Math.min(units.length - 1, Math.floor(q * units.length));
+    if (voice) {
+      if (!voice.paused && (box.bottom < innerHeight * .4 || box.top > innerHeight * 1.5)) voice.pause();   // 離開這一段就停
+      if (!voice.paused) { follow = true; restY = scrollY; }
+      else if (follow && Math.abs(scrollY - restY) > 60) follow = false;   // 停了又自己捲：交還給捲動
+      if (follow) i = voice.ended ? units.length - 1 : Math.max(0, starts.findLastIndex(s => s <= voice.currentTime + .12));
     }
+    if (i === current) return;
+    current = i;
+    const turn = units[i].closest('li');
+    units.forEach((el, k) => el.classList.toggle('on', k === i));
+    turns.forEach(el => el.classList.toggle('on', el === turn));
+    if ($('talk').dataset.who !== turn.dataset.who) $('talk').dataset.who = turn.dataset.who;
+    place();
   }
-
-  // 飛鼠的左右滑行：大弧度 S 形，鎖定降落軌道後收掉（回傳 -1～1 的側移量與側傾）
-  function swing(t) {
-    const amp = 1 - smooth(seg(t, T.lockStart, T.lockEnd));
-    const w = 2 * Math.PI / 2.2;                       // 一個左右來回 2.2 秒
-    return { side: Math.sin(t * w) * amp, bank: Math.cos(t * w) * amp };   // 往哪邊滑、機身就往那邊側傾
-  }
-
-  // 手機的變換：先靜靜躺在遠方（不跟著晃），彈珠降落後整支拉近到面前，再翻成俯視（transform 回到 none＝平面）
-  const FAR = { ty: 0.06, tz: -1700 };
-  function phoneTransform(t) {
-    const pull = easeInOut(seg(t, T.pullStart, T.pullEnd));
-    const pitchK = spring(seg(t, T.pitchStart, T.pitchEnd));
-    const ty = H * FAR.ty * (1 - pull);
-    const tz = FAR.tz * (1 - pull);
-    const rx = TILT * (1 - pitchK);
-    return `translate3d(0, ${ty}px, ${tz}px) rotateX(${rx}deg)`;
-  }
-
-  let finished = false, t0 = null, skipped = false;
-  let freezeAt = null;
-  if (location.search.includes('debug')) window.flideFreeze = v => { freezeAt = v; info.classList.toggle('show', v !== null && v >= T.infoAt); };   // ?debug 才有：檢查時停在第幾秒
-  const MARBLE_BASE = 100;
-
-  function placeMarble(x, y, d, roll, bright) {
-    const k = d / MARBLE_BASE;
-    marble.style.transform = `translate(${x - MARBLE_BASE / 2}px, ${y - MARBLE_BASE / 2}px) scale(${k}) rotate(${roll}deg)`;
-    marble.style.filter = `brightness(${bright.toFixed(3)})`;
-  }
-
-  // ❤️／👎 小火花：滑到最右、最左時從彈珠旁冒出幾顆往外飄散
-  const flares = [];
-  function burst(t, x, y, d, dir, n) {
-    for (let i = 0; i < n; i++) {
-      const el = document.createElement('div');
-      el.className = 'flare';
-      el.textContent = dir > 0 ? '❤️' : '👎';
-      document.body.appendChild(el);
-      const a = (dir > 0 ? -35 : 215) + (Math.random() - .5) * 110;   // 往外、偏上
-      const sp = (.9 + Math.random() * .8) * Math.max(d, 60);
-      flares.push({ el, t0: t + i * .06, x, y, vx: Math.cos(a * Math.PI / 180) * sp, vy: Math.sin(a * Math.PI / 180) * sp,
-                    rot: (Math.random() - .5) * 50, size: .7 + Math.random() * .6 });
+  function place() {
+    if (current < 0) return;
+    const el = units[current], h = $('lines').clientHeight;
+    if (voice) {   // 正在唸的那行停在框的上段；頭尾不留大片空白
+      const y = Math.min(h * .1, Math.max(h * .9 - $('turns').offsetHeight, h * .36 - el.offsetTop - el.offsetHeight / 2));
+      $('turns').style.transform = `translateY(${y}px)`;
+      return;
     }
+    $('turns').style.transform = `translateY(${h * .5 - el.offsetTop - (el.offsetHeight - parseFloat(getComputedStyle(el).paddingBottom)) / 2}px)`;
   }
-  function drawFlares(t) {
-    for (let i = flares.length - 1; i >= 0; i--) {
-      const f = flares[i], age = t - f.t0, life = 1.3;
-      if (age > life || t < f.t0 - 1) { f.el.remove(); flares.splice(i, 1); continue; }
-      if (age < 0) continue;
-      const k = age / life, e = 1 - Math.pow(1 - Math.min(1, age / .9), 2);
-      const pop = Math.min(1, age / .15);
-      f.el.style.opacity = (pop * (1 - k * k)).toFixed(3);
-      f.el.style.transform = `translate(${f.x + f.vx * e - 11}px, ${f.y + f.vy * e - 30 * k - 11}px) scale(${(f.size * (.6 + .4 * pop)).toFixed(3)}) rotate(${f.rot * k}deg)`;
-    }
-  }
-  const glidePeaks = [];   // 滑翔中每個最右／最左各冒一次
-  for (let k = 0; k < 4; k++) { const tp = 2.2 / 4 + k * 1.1; glidePeaks.push({ t: tp, dir: k % 2 ? -1 : 1, done: false }); }
+  if (!calm) $('turns').style.transition = 'transform .7s cubic-bezier(.3,.9,.3,1)';
+  addEventListener('resize', place);
 
-  // 示範：回傳彈珠側移量（-1～1）與該邊；吸過去停住才冒火花
-  function demo(t) {
-    for (const s of DEMO) {
-      const u = t - s.at;
-      if (u < 0 || u > DEMO_IN + DEMO_HOLD + DEMO_OUT) continue;
-      const k = u < DEMO_IN ? smooth(u / DEMO_IN) : u < DEMO_IN + DEMO_HOLD ? 1 : 1 - smooth((u - DEMO_IN - DEMO_HOLD) / DEMO_OUT);
-      return { k: k * s.dir, s };
-    }
-    return { k: 0, s: null };
-  }
-
-  function slotTarget() {
-    const r = slot.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width };
-  }
-
-  function frame(now) {
-    if (t0 === null) t0 = now;
-    const t = freezeAt !== null ? freezeAt : skipped ? 99 : (now - t0) / 1000;
-
-    phone.style.transform = t >= T.pitchEnd ? 'none' : phoneTransform(t);
-    phone.style.opacity = smooth(seg(t, T.appear, T.appear + 1.2));
-    const target = slotTarget();
-
-    // 彈珠左右滑翔（離鏡頭近、比較大），鎖定軌道後對準遠方手機上的位置
-    const sw = swing(t);
-    const lock = smooth(seg(t, T.lockStart, T.lockEnd));
-    const gx = lerp(W / 2, target.x, lock) + sw.side * W * .26 + Math.sin(t * 3.7) * W * .008 * (1 - lock);
-    const gy = lerp(H * .30, target.y - H * .12, lock) + Math.sin(t * 1.05 + 1) * H * .03 * (1 - lock);
-    const gd = slot.offsetWidth * lerp(1.5, 0.9, smooth(seg(t, 0, T.landStart)));
-    const roll = sw.bank * 18;
-
-    // 降落：對準 slot、漂浮幾下停住；之後跟 Stage 一樣輕輕浮著
-    const land = smooth(seg(t, T.landStart, T.landEnd));
-    const since = Math.max(0, t - T.landStart);
-    const settle = Math.sin(since * 4.2) * Math.exp(-since * 1.8) * target.d * .2 * land;
-    const hover = Math.sin(t * 1.6) * target.d * .035 * seg(t, T.landEnd - .3, T.landEnd + .6);
-    const dm = demo(t);
-    const x = lerp(gx, target.x, land) + dm.k * target.d * .62;
-    const y = lerp(gy, target.y, land) - settle + hover;
-    const d = lerp(gd, target.d, land);
-    // 光暗跟 App 一樣：往右越亮（喜歡）、往左越暗（不喜歡）
-    const lean = sw.side * (1 - land) + dm.k;
-    placeMarble(x, y, d, roll, 1 + .12 * (1 - land) + (lean > 0 ? .35 : .4) * lean);
-
-    for (const p of glidePeaks) {
-      if (!p.done && t >= p.t && t < p.t + .5 && Math.abs(swing(p.t).side) > .5) { p.done = true; burst(t, x, y, d, p.dir, 5); }
-    }
-    for (const s of DEMO) {
-      const hit = s.at + DEMO_IN - .15;
-      if (!s.done && t >= hit && t < hit + .5) { s.done = true; burst(t, x, y, d, s.dir, 4); }
-    }
-    drawFlares(t);
-    const hint = $('hint'), want = dm.s ? dm.s.text : '輕點開始・上滑點歌';
-    if (hint.textContent !== want) hint.textContent = want;
-    hint.style.opacity = dm.s ? .95 : .4;
-    hint.classList.toggle('demo', !!dm.s);
-    slot.style.setProperty('--shadow', (land * .9).toFixed(2));
-
-    // 封面跟 Stage 一樣微浮
-    cover.style.transform = `translateY(${Math.sin(t * 1.1) * 1.6}px)`;
-
-    const speed = 1 - smooth(seg(t, T.lockStart, T.landEnd));
-    drawStreaks(.15 + speed * .75, 1 - seg(t, T.landStart, T.pullEnd), 0, target.y - H * .42);
-
-    if (t >= T.infoAt && !info.classList.contains('show')) info.classList.add('show');
-    if (t >= T.demoEnd && !finished) { finished = true; $('skip').style.opacity = 0; }
+  let last = 0, dt = 0;
+  function frame(ms) {
+    dt = Math.min(1, (ms - last) / 1000); last = ms;
+    const box = $('demo').getBoundingClientRect(), goal = clamp(-box.top / (box.height - innerHeight));
+    p = calm ? goal : Math.abs(goal - p) < .0004 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 10));   // 稍微慢手指一點，滾輪才不會一格一格
+    if (box.top < innerHeight && box.bottom > 0) drawDemo(ms / 1000);
+    drawStory();
     requestAnimationFrame(frame);
   }
-
-  if (reduce) { skipped = true; }
-  addEventListener('pointerdown', e => { if (!finished && !e.target.closest('a')) skipped = true; });
   requestAnimationFrame(frame);
-
-  // 打開 Flide：彈珠往前衝出畫面，再跳進 App
-  $('open').addEventListener('click', e => {
-    if (reduce) return;
-    e.preventDefault();
-    const href = e.currentTarget.href;
-    marble.style.transition = 'transform .45s cubic-bezier(.5,0,.9,.4), opacity .45s';
-    const r = marble.getBoundingClientRect();
-    marble.style.transform = `translate(${r.left + r.width / 2 - 50}px, ${r.top - H * .3}px) scale(${r.width / 100 * 6})`;
-    marble.style.opacity = 0;
-    setTimeout(() => {
-      location.href = href;
-      setTimeout(() => { marble.style.transition = 'none'; marble.style.opacity = 1; }, 900);
-    }, 420);
-  });
 })();
 </script>
 </body>
